@@ -63,6 +63,7 @@ button{cursor:pointer}
 .chips button{min-height:44px;border:1px solid var(--chip);background:#fff;font-size:14px;padding:4px 6px;line-height:1.3}
 .chips button:hover{border-color:#cdb5c2}
 .chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sws,.lcds{padding:5px;margin:-5px}
 .sws{display:flex;flex-wrap:wrap;gap:10px}
 .sw{width:34px;height:34px;border:1px solid var(--chip);padding:0;background:var(--c);flex:none}
 .sw[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
@@ -419,19 +420,24 @@ function bezel(c,st,P,f,x,y){
 function navRow(c,st,P,f,y){
   for(const [id,x] of [['kL',16],['kR',206]]){keyBox(c,P,x,y,78,22,3,f.press===id);reg(f,id,'key',x,y,78,22);c.fillStyle=css(P.keyInk);c.fillRect(x+30,y+10+(f.press===id?1:0),18,2)}
   for(const [id,x,col] of [['call',16,'#4f9a6e'],['end',206,'#c8505f']]){keyBox(c,P,x,y+28,78,26,3,f.press===id);reg(f,id,'key',x,y+28,78,26);
-    c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(x+39,y+46+(f.press===id?1:0),8,Math.PI,0);c.stroke()}
+    c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(x+39,y+45+(f.press===id?1:0),8,Math.PI,0);c.stroke()}
   keyBox(c,P,100,y,100,56,6,false);
   const pr=f.press==='ok';rr(c,130.75,y+15.75+(pr?1:0),38.5,24.5,3);c.fillStyle=css(pr?mx(P.key,K,.1):P.key);c.fill();c.strokeStyle=css(P.edge);c.lineWidth=1.5;c.stroke();
-  c.fillStyle=css(P.keyInk);c.font=`600 10px ${KF}`;c.textAlign='center';c.textBaseline='middle';c.fillText('OK',150,y+28.5+(pr?1:0));c.textAlign='left';
+  c.fillStyle=css(P.keyInk);c.font=`600 10px ${KF}`;ctext(c,'OK',150,y+28+(pr?1:0));
   reg(f,'ok','key',100,y,100,56);
 }
+function inkBox(c,t){const m=c.measureText(t);const L=m.actualBoundingBoxLeft||0,R=m.actualBoundingBoxRight||m.width,A=m.actualBoundingBoxAscent||0,D=m.actualBoundingBoxDescent||0;return{L,R,A,D,w:L+R}}
+function ctext(c,t,cx,cy){c.textAlign='left';c.textBaseline='alphabetic';const b=inkBox(c,t);c.fillText(t,cx-b.w/2+b.L,cy+(b.A-b.D)/2)}
 function keypad(c,st,P,f,y){
   const set=KEYS[st.keyset]||KEYS.en,kw=86,kh=27,gp=5;
   for(let i=0;i<12;i++){const x=16+(i%3)*(kw+gp),yy=y+Math.floor(i/3)*(kh+gp),id='n'+i,pr=f.press===id;keyBox(c,P,x,yy,kw,kh,3,pr);reg(f,id,'key',x,yy,kw,kh);
-    const [n,lb]=set[i],dy=pr?1:0;c.save();c.fillStyle=css(P.keyInk);c.textBaseline='middle';c.textAlign='left';
-    c.font=`500 13px ${KF}`;const nw=c.measureText(n).width;const lf=`600 ${/[ㄱ-ㅣ·]/.test(lb)?9.5:8}px ${KF}`;c.font=lf;ls(c,'.5px');const lw=lb?c.measureText(lb).width:0;
-    const tx=x+kw/2-(nw+(lb?5+lw:0))/2;c.font=`500 13px ${KF}`;ls(c,'0px');c.fillText(n,tx,yy+kh/2+1+dy);
-    if(lb){c.font=lf;ls(c,'.5px');c.globalAlpha=.75;c.fillText(lb,tx+nw+5,yy+kh/2+1+dy)}c.restore()}
+    const [n,lb]=set[i],cx=x+kw/2,cy=yy+kh/2+(pr?1:0);c.save();c.fillStyle=css(P.keyInk);c.textAlign='left';c.textBaseline='alphabetic';
+    const nf=`500 13px ${KF}`,lf=`600 ${/[ㄱ-ㅣ·]/.test(lb)?9.5:8}px ${KF}`;
+    if(!lb){c.font=nf;ctext(c,n,cx,cy)}
+    else{c.font=nf;const nb=inkBox(c,n);c.font=lf;ls(c,'.5px');const lbx=inkBox(c,lb);const gap=5,G=nb.w+gap+lbx.w,x0=cx-G/2;
+      c.font=nf;ls(c,'0px');c.fillText(n,x0+nb.L,cy+(nb.A-nb.D)/2);
+      c.font=lf;ls(c,'.5px');c.globalAlpha=.75;c.fillText(lb,x0+nb.w+gap+lbx.L,cy+(lbx.A-lbx.D)/2)}
+    c.restore()}
 }
 function drawBar(c,st,P,f){
   antenna(c,st,P,236);shadow(c,st,[()=>rr(c,0,0,300,620,12)]);
@@ -453,7 +459,7 @@ function drawPager(c,st,P,f){
   rr(c,17,31,240,122,4);c.fillStyle=css(P.frame);c.fill();c.strokeStyle=css(P.edge);c.lineWidth=2;c.stroke();
   lcd(c,st,P,f,25,39,224,106,136,64);
   const pr=f.press==='read';keyBox(c,P,272,48,92,76,6,pr);reg(f,'read','key',272,48,92,76);
-  c.save();c.fillStyle=css(P.keyInk);c.font=`600 10px ${KF}`;ls(c,'2px');c.textAlign='center';c.textBaseline='middle';c.fillText('READ',319,86+(pr?1:0));c.restore();
+  c.save();c.fillStyle=css(P.keyInk);c.font=`600 10px ${KF}`;ls(c,'2px');ctext(c,'READ',319+1,86+(pr?1:0));c.restore();
   for(let i=0;i<3;i++){const x=17+i*83,id='p'+i;keyBox(c,P,x,164,74,22,3,f.press===id);reg(f,id,'key',x,164,74,22);c.fillStyle=css(P.keyInk);c.fillRect(x+28,174+(f.press===id?1:0),18,2)}
   strap(c,st,P,378,40);
 }
@@ -468,9 +474,12 @@ function lcd(c,st,P,f,sx,sy,sw,sh,PW,PH){
   c.save();c.beginPath();c.rect(sx,sy,sw,sh);c.clip();
   c.imageSmoothingEnabled=!pixel;if(!pixel)c.imageSmoothingQuality='high';c.drawImage(scr,sx,sy,PW*s,PH*s);c.imageSmoothingEnabled=true;
   const SC=rgb(st.screen),dark=lum(SC)<.25;
-  if(pixel&&st.grid){c.fillStyle=dark?'rgba(0,0,0,.45)':css(mx(SC,K,.35),.15);const lw=Math.min(.42,s*.26);
+  if(pixel){const g1=c.createRadialGradient(sx+sw*.5,sy+sh*.42,sw*.15,sx+sw*.5,sy+sh*.5,sw*.95);g1.addColorStop(0,dark?'rgba(255,255,255,.03)':'rgba(255,255,255,.10)');g1.addColorStop(1,'rgba(0,0,0,.05)');c.fillStyle=g1;c.fillRect(sx,sy,sw,sh)}
+  if(pixel&&st.grid){c.fillStyle=dark?'rgba(0,0,0,.5)':css(mx(SC,K,.4),.2);const lw=Math.min(.5,s*.32);
     for(let i=1;i<PW;i++)c.fillRect(sx+i*s-lw/2,sy,lw,sh);for(let j=1;j<PH+1;j++)c.fillRect(sx,sy+j*s-lw/2,sw,lw)}
   if(st.scan){c.fillStyle='rgba(0,0,0,.06)';for(let j=0;j<PH;j+=2)c.fillRect(sx,sy+j*s,sw,s)}
+  {const t=c.createLinearGradient(0,sy,0,sy+7);t.addColorStop(0,'rgba(0,0,0,.16)');t.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=t;c.fillRect(sx,sy,sw,7);
+   const l=c.createLinearGradient(sx,0,sx+5,0);l.addColorStop(0,'rgba(0,0,0,.10)');l.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=l;c.fillRect(sx,sy,5,sh)}
   if(st.glare){c.fillStyle='rgba(255,255,255,.13)';c.beginPath();c.moveTo(sx+sw*.58,sy);c.lineTo(sx+sw*.72,sy);c.lineTo(sx+sw*.42,sy+sh);c.lineTo(sx+sw*.28,sy+sh);c.closePath();c.fill();
     c.fillStyle='rgba(255,255,255,.08)';c.beginPath();c.moveTo(sx+sw*.76,sy);c.lineTo(sx+sw*.8,sy);c.lineTo(sx+sw*.5,sy+sh);c.lineTo(sx+sw*.46,sy+sh);c.closePath();c.fill()}
   if(f.dark>0){c.fillStyle=css(mx(SC,K,.85),f.dark);c.fillRect(sx,sy,sw,sh)}
@@ -483,7 +492,7 @@ const BM={
  big:['#####################','##.................##','#.#...............#.#','#..#.............#..#','#...#...........#...#','#....#.........#....#','#.....#.......#.....#','#......#.....#......#','#.......#...#.......#','#........#.#........#','#.........#.........#','#...................#','#...................#','#...................#','#####################']};
 function bm(g,map,x,y,col,sc){sc=sc||1;g.fillStyle=col;for(let j=0;j<map.length;j++)for(let i=0;i<map[j].length;i++)if(map[j][i]==='#')g.fillRect(x+i*sc,y+j*sc,sc,sc)}
 function dots(g,x,y,w,h,col){g.fillStyle=col;for(let j=0;j<h;j+=2)for(let i=(j/2)%2;i<w;i+=2)g.fillRect(x+i,y+j,1,1)}
-function grad(g,x,y,w,h,a,b){for(let j=0;j<h;j++){g.fillStyle=css(mx(a,b,h>1?j/(h-1):0));g.fillRect(x,y+j,w,1)}}
+function grad(g,x,y,w,h,a,b){const n=4;for(let j=0;j<h;j++){const t=Math.min(n-1,Math.floor(j/h*n))/(n-1);g.fillStyle=css(mx(a,b,t));g.fillRect(x,y+j,w,1)}}
 function thresh(cv){const x=cv.getContext('2d'),d=x.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>=92?255:0;x.putImageData(d,0,0)}
 function renderScreen(st,P,f,PW,PH,q,pixel){
   const cv=mk(PW*q,PH*q),g=cv.getContext('2d'),tl=mk(PW*q,PH*q),t=tl.getContext('2d');g.scale(q,q);t.scale(q,q);
