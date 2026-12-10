@@ -222,7 +222,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:0;min-height:26px}
 
       <div class="pane" data-pane="move">
         <div class="sec"><span class="lab">GIF 효과</span>
-          <div class="chips" data-k="gifFx"><button data-v="type">타이핑</button><button data-v="blink">커서 깜빡임</button><button data-v="arrive">문자 도착</button><button data-v="power">전원 켜짐</button><button data-v="scroll">흐르는 글자</button></div>
+          <div class="chips c2" data-k="gifFx"><button data-v="type">타이핑</button><button data-v="blink">커서 깜빡임</button><button data-v="arrive">문자 도착</button><button data-v="power">전원 켜짐</button></div>
           <p class="note" id="fxNote"></p>
           <button class="wide" id="play" type="button">미리보기에서 재생</button></div>
         <div class="two">
@@ -298,6 +298,7 @@ const DEF={model:'bar',body:'#f2dbe6',frame:'black',brand:'MOBILE',keyset:'en',
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEF);
 try{const s=JSON.parse(localStorage.getItem('retro-msg-v4')||'null');if(s&&typeof s==='object'){S={...clone(DEF),...s,titles:{...DEF.titles,...(s.titles||{})}};for(const k in S)if(!(k in DEF))delete S[k]}}catch(e){S=clone(DEF)}
+if(S.gifFx==='scroll')S.gifFx='type';
 Object.assign(S,{mult:'1',brand:'MOBILE',antenna:false,strap:false,led:false,shadow:true});
 const $=id=>document.getElementById(id),$$=q=>[...document.querySelectorAll(q)];
 
