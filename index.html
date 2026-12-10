@@ -149,14 +149,6 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:0;min-height:26px}
         <div class="sec"><span class="lab">자판</span>
           <div class="chips c2" data-k="keyset"><button data-v="en">영문 ABC</button><button data-v="ko">천지인 ㅣ·ㅡ</button></div>
           <p class="note">폰의 자판을 누르면 실제로 입력돼요. 천지인은 1·2·3으로 모음을 만들고, * 는 지우기, # 는 띄어쓰기, OK는 줄바꿈이에요.</p></div>
-        <div class="sec"><span class="lab">부품</span>
-          <div class="checks">
-            <label class="ck"><input type="checkbox" data-k="antenna">안테나</label>
-            <label class="ck"><input type="checkbox" data-k="strap">스트랩</label>
-            <label class="ck"><input type="checkbox" data-k="led">알림 LED</label>
-            <label class="ck"><input type="checkbox" data-k="shadow">그림자</label>
-          </div></div>
-        <div class="sec"><span class="lab">본체 문구</span><input class="fld" type="text" data-k="brand" maxlength="12" placeholder="비워 두면 없음"></div>
       </div>
 
       <div class="pane" data-pane="screen">
@@ -209,10 +201,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:0;min-height:26px}
         </div>
         <div class="sec"><span class="lab">화면 글꼴</span>
           <div class="chips" data-k="font"><button data-v="g11">갈무리</button><button data-v="g14">갈무리 큰</button><button data-v="g9">갈무리 작은</button><button data-v="dgm">둥근모</button><button data-v="mono">갈무리 모노</button><button data-v="gothic">고딕</button></div></div>
-        <div class="two">
-          <div class="sec"><span class="lab">본문 크기</span><div class="chips c2" data-k="mult"><button data-v="1">보통</button><button data-v="2">두 배</button></div></div>
-          <div class="sec"><span class="lab">정렬</span><div class="chips c2" data-k="align"><button data-v="left">왼쪽</button><button data-v="center">가운데</button></div></div>
-        </div>
+        <div class="sec"><span class="lab">정렬</span><div class="chips c2" data-k="align"><button data-v="left">왼쪽</button><button data-v="center">가운데</button></div></div>
       </div>
 
       <div class="pane" data-pane="deco">
@@ -225,8 +214,6 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:0;min-height:26px}
             <label class="sec" style="gap:4px"><span class="lab">기기 크기<em id="v-zoom"></em></span><input type="range" min="50" max="100" data-k="zoom"></label>
             <label class="sec" style="gap:4px"><span class="lab">기울기<em id="v-tilt"></em></span><input type="range" min="-12" max="12" data-k="tilt"></label>
           </div></div>
-        <div class="sec"><span class="lab">스트랩 구슬</span><div class="sws" id="beadSw"></div></div>
-        <div class="sec"><span class="lab">LED 색</span><div class="sws" id="ledSw"></div></div>
         <div class="sec"><span class="lab">날짜 도장</span>
           <label class="ck"><input type="checkbox" data-k="stamp">캠코더 날짜 도장 넣기</label>
           <input class="fld" type="text" data-k="stampText" maxlength="24" placeholder="예: JAN.01 PM 12:00" aria-label="도장 문구">
@@ -300,7 +287,7 @@ const KEYS={en:[['1','.,?'],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6'
  ko:[['1','ㅣ'],['2','·'],['3','ㅡ'],['4','ㄱㅋ'],['5','ㄴㄹ'],['6','ㄷㅌ'],['7','ㅂㅍ'],['8','ㅅㅎ'],['9','ㅈㅊ'],['*',''],['0','ㅇㅁ'],['#','']]};
 const UI='Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 const KF='"IBM Plex Sans KR",Pretendard,sans-serif';
-const DEF={model:'bar',body:'#f2dbe6',frame:'black',brand:'',keyset:'en',
+const DEF={model:'bar',body:'#f2dbe6',frame:'black',brand:'MOBILE',keyset:'en',
  screen:'#fdf7fb',ink:'#2a1f2a',accent:'#e978c0',smooth:false,grid:true,scan:false,glare:true,status:true,soft:true,signal:4,battery:3,unread:1,wall:'dots',tpl:'compose',
  sender:'이름',number:'010-0000-0000',date:'01/01',time:'12:00',titles:{compose:'메시지 작성',inbox:'받은 메시지',notify:'새 메시지'},
  msg:'내용을 입력하세요',lk:'메뉴',ck:'OK',rk:'한글',carrier:'',pager:'0000',
@@ -311,6 +298,7 @@ const DEF={model:'bar',body:'#f2dbe6',frame:'black',brand:'',keyset:'en',
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEF);
 try{const s=JSON.parse(localStorage.getItem('retro-msg-v4')||'null');if(s&&typeof s==='object'){S={...clone(DEF),...s,titles:{...DEF.titles,...(s.titles||{})}};for(const k in S)if(!(k in DEF))delete S[k]}}catch(e){S=clone(DEF)}
+Object.assign(S,{mult:'1',brand:'MOBILE',antenna:false,strap:false,led:false,shadow:true});
 const $=id=>document.getElementById(id),$$=q=>[...document.querySelectorAll(q)];
 
 /* ================= colour + small helpers ================= */
@@ -432,10 +420,9 @@ function strap(c,st,P,ax,ay){
   reg(P.f,'bead','cycle',x-12,y-12,24,40);
 }
 function topRow(c,st,P,f,y){
-  c.fillStyle=css(P.edge);c.fillRect(124,y+19,52,4);
-  if(st.brand.trim()){c.save();c.font=`600 9px ${KF}`;ls(c,'3px');c.textBaseline='middle';c.fillStyle=css(P.edge);c.fillText(st.brand.toUpperCase(),22,y+21.5);const w=c.measureText(st.brand.toUpperCase()).width;c.restore();reg(f,'brand','text',16,y+12,Math.max(w+12,40),20)}
-  else reg(f,'brand','text',16,y+12,90,20);
-  if(st.led){const col=rgb(st.ledColor);c.fillStyle=css(f.ledOn?col:mx(col,P.B,.65));c.fillRect(271,y+17,7,7);c.strokeStyle=css(P.edge);c.lineWidth=1;c.strokeRect(270.5,y+16.5,8,8);reg(f,'led','cycle',262,y+8,24,24)}
+  c.fillStyle=css(P.edge);c.fillRect(124,y+11,52,4);
+  c.save();c.font=`600 9px ${KF}`;ls(c,'3px');c.fillStyle=css(P.edge);const t='MOBILE',b=inkBox(c,t);c.textAlign='left';c.textBaseline='alphabetic';
+  c.fillText(t,150-(b.w-3)/2+b.L,y+28+(b.A-b.D)/2);c.restore();
 }
 function bezel(c,st,P,f,x,y){
   rr(c,x+1,y+1,266,358,4);c.fillStyle=css(P.frame);c.fill();c.strokeStyle=css(P.edge);c.lineWidth=2;c.stroke();
@@ -477,8 +464,7 @@ function drawFlip(c,st,P,f){
 function drawPager(c,st,P,f){
   rr(c,251,-10,78,16,3);c.fillStyle=css(P.edge);c.fill();
   shadow(c,st,[()=>rr(c,0,0,380,200,16)]);flat(c,P,0,0,380,200,16);screws(c,P,[[11,100],[369,190]]);
-  if(st.brand.trim()){c.save();c.font=`600 9px ${KF}`;ls(c,'3px');c.textBaseline='middle';c.fillStyle=css(P.edge);c.fillText(st.brand.toUpperCase(),20,18);c.restore()}
-  reg(f,'brand','text',14,8,120,20);
+  c.save();c.font=`600 9px ${KF}`;ls(c,'3px');c.fillStyle=css(P.edge);{const b=inkBox(c,'MOBILE');c.textAlign='left';c.textBaseline='alphabetic';c.fillText('MOBILE',137-(b.w-3)/2+b.L,17+(b.A-b.D)/2)}c.restore();
   if(st.led){const col=rgb(st.ledColor);c.fillStyle=css(f.ledOn?col:mx(col,P.B,.65));c.fillRect(352,14,7,7);c.strokeStyle=css(P.edge);c.lineWidth=1;c.strokeRect(351.5,13.5,8,8);reg(f,'led','cycle',344,6,24,24)}
   rr(c,17,31,240,122,4);c.fillStyle=css(P.frame);c.fill();c.strokeStyle=css(P.edge);c.lineWidth=2;c.stroke();
   lcd(c,st,P,f,25,39,224,106,136,64);
@@ -741,8 +727,8 @@ function press(id){
 const swHtml=(arr,key,extra)=>arr.map(([n,c])=>`<button class="sw" type="button" data-set='{"${key}":"${c}"${extra||''}}' style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('');
 $('bodySw').innerHTML=swHtml(BODIES,'body')+'<label class="pick" title="직접 고르기">+<input type="color" data-k="body" aria-label="본체 색 직접 고르기"></label>';
 $('lcdSw').innerHTML=LCDS.map(([n,c,i,a])=>`<button class="lcd" type="button" data-set='{"screen":"${c}","ink":"${i}","accent":"${a}"}' style="--c:${c};--a:${a}"><b></b>${n}</button>`).join('');
-$('beadSw').innerHTML=swHtml(BEADS.map(c=>['구슬',c]),'bead',',"strap":true');
-$('ledSw').innerHTML=swHtml(LEDS.map(c=>['LED',c]),'ledColor',',"led":true');
+//$('beadSw').innerHTML=swHtml(BEADS.map(c=>['구슬',c]),'bead',',"strap":true');
+//$('ledSw').innerHTML=swHtml(LEDS.map(c=>['LED',c]),'ledColor',',"led":true');
 $('bgSw').innerHTML=swHtml(BGS.map(c=>['배경',c]),'bg')+'<label class="pick" title="직접 고르기">+<input type="color" data-k="bg" aria-label="배경색 직접 고르기"></label>';
 $('tpls').innerHTML=TPLS.map(([v,n])=>`<button type="button" data-set='{"tpl":"${v}"}'>${n}</button>`).join('');
 const FXNOTE={type:'글자가 한 자씩 찍혀요.',blink:'다 쓴 문자에서 커서와 알림이 깜빡여요.',arrive:'폰이 떨리며 새 메시지 알림이 뜬 뒤, 문자가 열려요.',power:'꺼진 화면에 불이 들어온 뒤 글자가 찍혀요.',scroll:'전광판처럼 글자가 오른쪽에서 왼쪽으로 흘러가요.'};
