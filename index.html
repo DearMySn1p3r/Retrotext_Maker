@@ -811,7 +811,8 @@ async function deliver(blob,name){
   if(!blob){toast('이미지를 만들지 못했어요');return}
   if(dl){try{await dl.save({filename:name,data:blob});toast('저장했어요');return}
     catch(err){const c=err&&err.code;if(c==='declined'){toast('저장을 취소했어요');return}if(c==='rate_limited'){toast('잠시 후 다시 눌러 주세요');return}}}
-  showImage(blob);
+  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('저장했어요')}
+  catch(e){showImage(blob)}
 }
 const fname=ext=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`retro-message-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`};
 $('savePng').onclick=()=>{stopPlay();try{const k=+S.pngScale,L=layout(S),c=mk(L.W*k,L.H*k);
